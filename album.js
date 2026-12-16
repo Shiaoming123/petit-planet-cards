@@ -99,20 +99,11 @@ $('#sky').onclick=()=>{
   try{localStorage.setItem('album-sky',night?'night':'day')}catch{}
 }
 
-const cover=$('#cover')
-let dragStart,dragged=false
-cover.onpointerdown=ev=>{dragStart=[ev.clientX,ev.clientY];dragged=false}
-cover.onpointermove=ev=>{
-  if(dragStart&&Math.hypot(ev.clientX-dragStart[0],ev.clientY-dragStart[1])>6)dragged=true
-}
-cover.onpointerup=cover.onpointercancel=()=>{dragStart=null}
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button')
   if(!b||modal.contains(b)||modal.open)return
-  if(b===cover&&ev.detail&&dragged)return
-  if(b.dataset.card!==undefined) openCard(+b.dataset.card,+b.dataset.edition,b.closest('#grid')?visibleIDs:allIDs,b)
+  if(b.matches('#grid [data-card]'))openCard(+b.dataset.card,+b.dataset.edition,visibleIDs,b)
   if(b.dataset.ticket!==undefined) openTicket(+b.dataset.ticket,ticketSide,b)
-  if(b.id==='play')openCard(0,4,allIDs,b)
   if(b.id==='info')openNote(b)
 })
 initShelf()

@@ -64,6 +64,120 @@ async function inspect(page) {
   await page.keyboard.press('Escape')
   await page.waitForSelector('#inspect')
 }
+// Clicking a wing should promote that exact prism, not open a different
+// edition or detach the moving card while the far side is reloaded.
+async function checkFan(page) {
+  const click=s=>page.locator(s).click()
+  const number=()=>page.textContent('#fanNumber')
+  const running=()=>document.querySelector('#fanClock').getAnimations().some(a=>a.playState==='running')
+  const settled=()=>page.waitForFunction(()=>[...document.querySelectorAll('#deck button')].every(n=>
+    n.getAnimations().every(a=>a.playState!=='running')&&n.querySelector('.ready:not(.fallback)')))
+  const wing=async dir=>{
+    const card=page.locator('[data-slot="'+dir+'"]')
+    const item=await card.locator('.prism').elementHandle()
+    const rect=await card.boundingBox()
+    await page.mouse.click(rect.x+rect.width*(dir===1?.77:.23),rect.y+rect.height*.48)
+    assert.equal(await item.evaluate(n=>n===document.querySelector('#cover .prism')),true)
+    assert.equal(await page.isVisible('#viewer'),false)
+    await settled()
+  }
+  await page.waitForFunction(running)
+  await page.evaluate(()=>document.querySelector('#fanClock').getAnimations()[0].finish())
+  await page.waitForFunction(()=>document.querySelector('#fanNumber').textContent==='02')
+  await settled()
+  await page.locator('#cover').hover()
+  assert.equal(await page.evaluate(running),false)
+  await wing(-1)
+  assert.equal(await number(),'01')
+  await wing(-1)
+  assert.equal(await number(),'50')
+  await wing(1)
+  assert.equal(await number(),'01')
+  await wing(1)
+  assert.equal(await number(),'02')
+  await click('#cover')
+  await ready(page)
+  assert.equal(new URL(page.url()).hash,'#card/7/0')
+  assert.equal(await page.evaluate(running),false)
+  await click('#close')
+  await click('#rotateDeck')
+  await click('#fanNext')
+  await settled()
+  assert.equal(await page.evaluate(running),false)
+  await click('#play')
+  await ready(page)
+  assert.equal(new URL(page.url()).hash,'#card/3/2')
+  await click('#close')
+  await click('#rotateDeck')
+  await page.waitForFunction(running)
+  await page.locator('#fanNext').focus()
+  await page.keyboard.press('ArrowLeft')
+  await settled()
+  assert.equal(await number(),'02')
+  await page.keyboard.press('ArrowLeft')
+  await settled()
+  assert.equal(await number(),'01')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForFunction(()=>document.querySelector('#rotateDeck').hidden)
+  const rows=await page.evaluate(()=>{
+    const rows=[]
+    for(let i=0;i<50;i++){
+      const {card,edition}=document.querySelector('#cover').dataset
+      const name=people[+card][0],style=editions[+edition]
+      const label=document.querySelector('#playLabel').textContent
+      const thumb=document.querySelector('#cover img').getAttribute('src')
+      if(!label.includes(name)||!label.includes(style)||thumb!=='cards/thumb/'+card+'-'+edition+'.webp')
+        throw Error('Wrong preview at '+i)
+      rows.push([card,edition])
+      document.querySelector('#fanNext').click()
+    }
+    return rows
+  })
+  assert.equal(await number(),'01')
+  assert.equal(new Set(rows.map(row=>row.join('-'))).size,50)
+  for(let i=0;i<50;i+=10)assert.equal(new Set(rows.slice(i,i+10).map(r=>r[0])).size,10)
+  assert.ok(rows.every((row,i)=>row[1]!==rows[(i+1)%50][1]))
+  assert.equal(await page.locator('#deck button').count(),3)
+  assert.equal(await page.evaluate(running),false)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await settled()
+  console.log('Carousel: 50 unique cards, side promotion, wraparound, playback controls, keyboard and detail links')
+}
+
+async function checkSwipe(browser){
+  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  observe(p)
+  await p.goto(base)
+  await p.waitForSelector('#cover .ready')
+  await p.tap('#rotateDeck')
+  const cdp=await p.context().newCDPSession(p)
+  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y,id:0}]})
+  const swipe=async(dx,dy)=>{
+    const rect=await p.locator('#cover').boundingBox()
+    const x=rect.x+rect.width/2,y=rect.y+rect.height/2
+    await touch('touchStart',x,y)
+    for(let s=1;s<=6;s++)await touch('touchMove',x+dx*s/6,y+dy*s/6)
+    await touch('touchEnd')
+    await p.waitForFunction(()=>!document.querySelector('#deck').getAnimations({subtree:true}).some(a=>a.playState==='running'))
+    assert.equal(await p.isVisible('#viewer'),false)
+  }
+  await swipe(-127,8)
+  assert.equal(await p.textContent('#fanNumber'),'02')
+  await swipe(147,-4)
+  assert.equal(await p.textContent('#fanNumber'),'01')
+  await swipe(90,-2)
+  assert.equal(await p.textContent('#fanNumber'),'50')
+  await p.tap('#cover')
+  await ready(p)
+  assert.equal(new URL(p.url()).hash,'#card/1/3')
+  await p.tap('#close')
+  await swipe(3,-160)
+  await p.waitForFunction(()=>scrollY>60)
+  assert.equal(await p.textContent('#fanNumber'),'50')
+  await p.close()
+  console.log('Touch: bidirectional swipes, no accidental opening, tap to inspect, vertical page scroll')
+}
+
 async function desktop(browser) {
   const page=await browser.newPage({viewport:{width:1440,height:1040}})
   observe(page)
@@ -71,6 +185,7 @@ async function desktop(browser) {
   const click=selector=>page.locator(selector).click()
   await page.goto(base)
   await page.waitForSelector('#cover .ready')
+  await checkFan(page)
   assert.equal(await count('#grid button'),10)
   await click('#sky')
   assert.ok(await page.locator('body.night').count())
@@ -232,6 +347,7 @@ async function mobile(browser) {
   const b=await chromium.launch()
   try{
     await desktop(b)
+    await checkSwipe(b)
     await mobile(b)
     assert.deepEqual(failures,[])
     console.log('OK')

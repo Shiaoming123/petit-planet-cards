@@ -3,7 +3,7 @@
 const field=(()=>{
   const entries=new Map(),visible=new Set()
   let raf=0,dirty=true,frozen=false,paused=false,last=0,time=0,source='idle'
-  let px=0,py=0,touch=null
+  let px=0,py=0,holdingFan=false
   const disabled=()=>document.hidden||frozen||paused||reduced.matches
   function updateBoxes() {
     for(const item of visible) {
@@ -29,9 +29,10 @@ const field=(()=>{
     const gy=device?py:rest?.38*Math.sin(time*1.2+.22):clamp(py*2/innerHeight-1)
     let moving=false
     for(const item of visible) {
+      if(holdingFan&&item.node.hasAttribute('data-slot'))continue
       let x=gx,y=gy
       const {center:[cx,cy],dim:[w,h],node}=item
-      if(source==='mouse'||source==='touch') {
+      if(source==='mouse') {
         const dx=px-cx,dy=py-cy
         const weight=1/(1+(dx/(w*.93))**2+(dy/(h*.93))**2)
         x=clamp(gx*.33+clamp(dx*2/w)*.89*weight)
@@ -61,7 +62,7 @@ const field=(()=>{
     if(node.matches('[data-ticket]'))item.faces=[...node.querySelectorAll('.foil-ticket')]
     else {
       const {card,edition}=node.dataset
-      const face=makeCard(+card,+edition,node.id!=='cover')
+      const face=makeCard(+card,+edition,node.hasAttribute('data-slot')?800:480)
       item.faces=[face]
       ;(node.querySelector('.card-preview')||node).append(face)
     }
@@ -111,28 +112,11 @@ const field=(()=>{
     wake()
   }
   function init() {
-    const cover=$('#cover')
-    const point=ev=>{
-      if(disabled()||!ev.isPrimary||tilt.active&&ev.pointerType==='mouse')return
-      if(ev.pointerType!=='mouse'&&ev.pointerId!==touch)return
-      px=ev.clientX;py=ev.clientY
-      source=touch===null?'mouse':'touch'
+    addEventListener('pointermove',ev=>{
+      if(disabled()||!ev.isPrimary||ev.pointerType!=='mouse'||tilt.active)return
+      px=ev.clientX;py=ev.clientY;source='mouse'
       wake()
-    }
-    addEventListener('pointermove',point,{passive:true})
-    cover.addEventListener('pointerdown',ev=>{
-      if(!ev.isPrimary)return
-      if(ev.pointerType!=='mouse'){touch=ev.pointerId;cover.setPointerCapture(touch)}
-      point(ev)
-    })
-    const end=ev=>{
-      if(touch===ev.pointerId){
-        touch=null
-        if(tilt.active)sensor(...tilt.pose)
-        else {source='idle';wake()}
-      }
-    }
-    addEventListener('pointerup',end);addEventListener('pointercancel',end)
+    },{passive:true})
     addEventListener('scroll',reposition,{passive:true})
     addEventListener('resize',reposition)
     document.addEventListener('visibilitychange',reposition)
@@ -143,11 +127,17 @@ const field=(()=>{
     tilt.init()
   }
   function sensor(x,y){
-    if(touch!==null)return
     source='sensor';px=x;py=y;wake()
   }
   return {
     init,sync,sensor,
+    holdFan(state){holdingFan=state;if(!state)reposition()},
+    refreshCard(node){
+      const item=entries.get(node)
+      if(!item)return
+      remove(item)
+      if(item.inView)add(item)
+    },
     resume(){paused=false;reset()},
     idle(){source='idle';wake()},
     suspend(state){frozen=state;if(state){cancelAnimationFrame(raf);raf=0}else reposition()}

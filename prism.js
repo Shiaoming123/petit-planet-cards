@@ -50,7 +50,7 @@ function positionBox(el,[x,y,w,h],W=800,H=1080) {
   el.style.height=h/H*100+'%'
 }
 
-function makeCard(i,e,small=false) {
+function makeCard(i,e,width=1200) {
   const face=document.createElement('div')
   face.className='prism edition-'+e+' neighbor-'+i
   face.setAttribute('role','img')
@@ -76,7 +76,7 @@ function makeCard(i,e,small=false) {
     layer.append(img)
     window.append(layer)
   }
-  const frame=()=>Object.assign(document.createElement('canvas'),{width:small?480:1200,height:small?648:1620})
+  const frame=()=>Object.assign(document.createElement('canvas'),{width,height:width*1.35})
   const back=frame(),front=frame()
   front.className='frame'
   const shimmer=document.createElement('div')
