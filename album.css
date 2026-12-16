@@ -42,7 +42,7 @@ button[aria-pressed=true]{color:white;background:var(--jade)}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:28px 20px}
 #grid img{filter:drop-shadow(0 5px 4px #2b493d26);aspect-ratio:800/1080}
 #grid button:hover img{filter:drop-shadow(0 5px 7px #115b596b)}
-#grid span,.tickets div{display:flex;align-items:center;justify-content:space-between;margin:9px 4px 0;font-weight:700;font-size:18px}
+#grid button>span,.tickets div{display:flex;align-items:center;justify-content:space-between;margin:9px 4px 0;font-weight:700;font-size:18px}
 small{font:normal 13px system-ui;color:#486c66}
 #empty{padding:48px;text-align:center}
 #reset,#inside a:not(.action){text-decoration:underline}
@@ -88,7 +88,7 @@ h2{font-size:27px}h2:before{font-size:18px;margin-right:5px}
 label,select{font-size:13px;padding:7px 8px}
 input{width:96px}
 #grid,.tickets{grid-template-columns:repeat(2,1fr);gap:20px 13px}
-#grid span{font-size:16px;margin:6px 0 0}
+#grid button>span{font-size:16px;margin:6px 0 0}
 small{font-size:12px}
 .tickets{grid-template-columns:1fr}
 .detail{display:flex;flex-direction:column;padding:16px;width:min(92vw,440px);gap:12px}

@@ -25,3 +25,7 @@
 纪念票采用 BWIKI [幻雪插画](https://wiki.biligame.com/xbgd/文件:插画_幻雪.png) 与 [纳蕾娜插画](https://wiki.biligame.com/xbgd/文件:插画_纳蕾娜.png)。链接用于指明素材来源。
 
 如需纠正署名或反馈权利问题，可通过 [Issues](https://github.com/Shiaoming123/petit-planet-cards/issues) 联系维护者。
+
+## 分层特写
+
+depth 目录中的人物和道具由对应 BWIKI 立绘裁切，编号与上表一致。场景是依据原画主题用 AI 辅助创作的独立同人布景。所有分层图像均不在 MIT 代码授权范围内。

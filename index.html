@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fdfbf0"><title>友邻闪卡集 · 星布谷地</title><meta name="description" content="翻开星布谷地的友邻卡册，欣赏星轨烫金、海风邮票与糖晶彩窗三套卡面，体验云果的分层互动卡。非官方同人作品。"><link rel="stylesheet" href="album.css"></head>
-<body>
-<header><nav><a href="#" class="brand"><svg width="44" height="44" viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(-26 25 25)" stroke="#155658" stroke-width="2.3"><circle cx="25" cy="25" r="15" fill="#ffcf5d"/><ellipse cx="25" cy="25" rx="23" ry="6" fill="none"/><path d="M11 22Q25 5 39 22" fill="#ffcf5d" stroke="none"/></g><path d="M40 1 Q40 9 48 9 Q40 9 40 17 Q40 9 32 9Q40 9 40 1" fill="#165952"/></svg>星布谷地</a><a href="#album">友邻图鉴</a><a href="#ticket">纪念票</a><button id="info">关于</button></nav></header>
-<section class="hero"><div class="scene">
-<div class="intro"><h1>友邻闪卡集</h1><p>从禾夏的果园，寄一张星光给你。</p><button id="play">✦　试玩云果互动卡　›</button></div>
-<div class="fan"><button data-card="1" data-style="1"><img src="cards/1-1.webp" alt="缇卡 · 海风邮票"></button><button data-card="7" data-style="2"><img src="cards/7-2.webp" alt="绵朵莉 · 糖晶彩窗"></button><button data-card="0" data-style="0"><img src="cards/0-0.webp" alt="云果 · 星轨烫金"></button></div>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fdfbf0"><title>友邻闪卡集 · 星布谷地</title><meta name="description" content="翻开星布谷地的友邻卡册，欣赏星轨烫金、海风邮票与糖晶彩窗三套卡面，体验云果的分层互动卡。非官方同人作品。"><link rel="stylesheet" href="album.css"><link rel="stylesheet" href="prism.css"></head>
+<body class="night">
+<header><nav><a href="#" class="brand"><svg width="44" height="44" viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(-26 25 25)" stroke="#155658" stroke-width="2.3"><circle cx="25" cy="25" r="15" fill="#ffcf5d"/><ellipse cx="25" cy="25" rx="23" ry="6" fill="none"/><path d="M11 22Q25 5 39 22" fill="#ffcf5d" stroke="none"/></g><path d="M40 1 Q40 9 48 9 Q40 9 40 17 Q40 9 32 9Q40 9 40 1" fill="#165952"/></svg>星布谷地</a><a href="#album">友邻图鉴</a><a href="#ticket">纪念票</a><button id="info">关于</button><button id="sky" aria-label="切换昼夜">☀ 晴昼</button></nav></header>
+<section class="hero"><div class="sky"></div><div class="scene">
+<div class="intro"><h1>友邻闪卡集</h1><p>循着星光，走进友邻的日常。</p><button id="play">✦　展开云果互动卡　›</button></div>
+<div class="fan"><button data-depth="1" aria-label="缇卡分层卡"></button><button data-depth="7" aria-label="绵朵莉分层卡"></button><iframe src="orchard.html#cover" title="拖动云果卡片体验视差"></iframe></div>
 </div><svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path fill="#fffdf3" d="M0 28Q230 -14 520 19T1020 18T1440 21V48H0Z"/></svg></section>
 <main><section id="album"><div class="row"><h2>友邻图鉴</h2><label><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type="search" placeholder="搜友邻或职业" aria-label="搜索友邻或职业"></label></div>
-<div class="row filters"><div id="regions"></div><select aria-label="切换整套卡面"><option value="-1">精选混排</option><option value="0">星轨烫金</option><option value="1">海风邮票</option><option value="2">糖晶彩窗</option></select></div>
+<div class="row filters"><div id="regions"></div><select aria-label="切换整套卡面"><option value="-2">分层特写</option><option value="-1">精选混排</option><option value="0">星轨烫金</option><option value="1">海风邮票</option><option value="2">糖晶彩窗</option></select></div>
 <div id="grid"></div><p id="empty" hidden>没有找到这位友邻。<button id="reset">查看全部</button></p></section>
 <section id="ticket"><h2>星海纪念票</h2><div class="tickets"><article><img src="art/pic4.png" alt="幻雪"><div>幻雪 <small>星海特写　✧　01</small></div></article><article><img src="art/pic6.png" alt="纳蕾娜"><div>纳蕾娜 <small>星海特写　✧　02</small></div></article></div></section></main>
 <footer>星布谷地 · 非官方同人卡册　<a href="https://github.com/Shiaoming123/petit-planet-cards">源码与许可 ↗</a></footer>
 <dialog><button id="close" aria-label="关闭">×</button><div id="inside"></div></dialog>
-<script src="neighbors.js"></script><script src="album.js"></script></body></html>
+<script src="neighbors.js"></script><script src="prism.js"></script><script src="album.js"></script></body></html>
