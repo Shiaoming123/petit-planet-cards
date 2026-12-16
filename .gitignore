@@ -1,0 +1,4 @@
+art/*.png
+!art/pic4.png
+!art/pic6.png
+data.json
