@@ -1,59 +1,121 @@
-const $=id=>document.querySelector(id), modal=$('dialog'), panel=$('#inside')
-const finishes=['星轨烫金','海风邮票','糖晶彩窗']
-const captions=['沿着金线绕行一圈，看看谁把自己的星系和生日藏进了星轨。','卡角有一枚生日邮戳。顺着邮票上的星系名，把信寄去友邻的家乡。','彩窗把光分成细小的糖晶，名字下方印着这位友邻的卡册编号。']
-const picks=[0,1,0,2,1,2,1,2,0,0]
-let region='全部',current=0,edition=0,view=''
-const url=(i,e)=>'cards/'+i+'-'+e+'.webp'
+const $=selector=>document.querySelector(selector)
+const modal=$('#viewer'),panel=$('#inside')
+const shelfOrder=[3,0,4,1,2], picks=[0,1,3,4,0,2,1,2,4,3]
+const sideNames=['正面','背面','双面']
+const buttonGroup=(values,labels,active,key)=>values.map((n,k)=>
+  '<button data-'+key+'="'+n+'" aria-pressed="'+(n===active)+'">'+labels[k]+'</button>').join('')
+const selectGroup=(root,key,value)=>root.querySelectorAll('button').forEach(b=>
+  b.setAttribute('aria-pressed',String(value)===b.dataset[key]))
+const svg=(path,box=24)=>'<svg aria-hidden="true" viewBox="0 0 '+box+' '+box+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'
+const symbols=[
+  '<circle cx="12" cy="12" r="7.5" fill="#6894da"/><ellipse cx="12" cy="12" rx="11" ry="3.3" transform="rotate(-31 12 12)" stroke="#ffda86"/><path d="M18 1v5m-2-2.5h4"/>',
+  '<path d="M3 5h18v14H3Z" fill="#ffe4bd" stroke="#f6a175"/><path d="m3 6 9 7 9-7" stroke="#256875"/><path d="M5 17l4-4m10 4-4-4" stroke="#f6a175"/>',
+  '<path d="M4 8l5-5h6l5 5-8 13Z" fill="#87e4f3" stroke="#5796ad"/><path d="M4 8h16M12 3 9 8l3 13 3-13z" stroke="#fff" stroke-width="1.3"/>',
+  '<rect x="3" y="2" width="18" height="20" rx="4" fill="#7dd2e8" stroke="#45958f"/><circle cx="15.5" cy="7" r="2.8" stroke="none" fill="#ffdf8f"/><path d="M4 17 9 10 14 16 18 13 20 19 H4Z" stroke="#45958f" fill="#72bd79"/>',
+  '<path d="M12 1Q13 10 22 12Q13 13 12 23Q11 13 2 12Q11 10 12 1Z" fill="#ffdf7a" stroke="#e7a44f"/><path d="M19 1v6M16 4h6M5 17v5M2.5 19.5h5" stroke="#e59194"/>',
+  '<rect width="12" height="16" rx="2" x="3" y="4" transform="rotate(-17 9 12)" fill="#6db9b5" stroke="#389188"/><rect width="12" height="16" rx="2" x="9" y="4" transform="rotate(12 15 12)" fill="#f5bbd7" stroke="#ba739a"/><path d="m15 9 2 3-2 3-2-3Z" fill="white" stroke="white"/>'
+]
+let region='全部',shelf=3,ticketSide=0
+const allIDs=people.map((_,i)=>i)
+let visibleIDs=allIDs
+function initShelf() {
+  const regions=['全部','禾夏','塔法','诺森']
+  $('#regions').innerHTML=buttonGroup(regions,regions,region,'region')
+  const sets=[...shelfOrder,-1]
+  $('#shelves').innerHTML=buttonGroup(sets,sets.map(e=>svg(symbols[e<0?5:e])+(editions[e]||'精选混排')),shelf,'shelf')
+  $('#sides').innerHTML=buttonGroup([0,1,2],sideNames,ticketSide,'side')
+}
 function render(){
- const phrase=$('input').value.trim().toLowerCase()
- const setting=Number($('select').value)
- $('#regions').innerHTML=['全部','禾夏','塔法','诺森'].map(t=>'<button aria-pressed="'+(t===region)+'">'+t+'</button>').join('')
- $('#grid').innerHTML=people.map(([name,en,job,s],i)=>{
- if((region!=='全部'&&region!==s)||![name,en,job,s].join(' ').toLowerCase().includes(phrase))return ''
- let e=setting<0?picks[i]:setting
- if(setting===-2)return '<button data-depth="'+i+'">'+(i?sceneCard(i,true):'<img loading="lazy" src="cards/0-0.webp" alt="星落果园">')+'<span>'+name+'<small>'+(i?'三视角':'可拖动')+'</small></span></button>'
- return '<button data-card="'+i+'" data-style="'+e+'"><img loading="lazy" src="'+url(i,e)+'" alt="'+name+' · '+finishes[e]+'"><span>'+name+'<small>'+job+'</small></span></button>'
- }).join('')
- $('#empty').hidden=!!$('#grid').childElementCount
+  const query=$('input').value.trim().toLowerCase()
+  visibleIDs=allIDs.filter(i=>(region==='全部'||people[i][3]===region)&&
+    people[i].join(' ').toLowerCase().includes(query))
+  $('#grid').innerHTML=visibleIDs.map(i=>{
+    const [name,,job]=people[i]
+    const e=shelf<0?picks[i]:shelf
+    return '<button class="gallery-item" data-card="'+i+'" data-edition="'+e+'" aria-label="'+faceName(i,e)+'，'+job+'">'+
+      '<span class="card-preview"><img loading="lazy" decoding="async" width="480" height="648" alt="" src="cards/thumb/'+i+'-'+e+'.webp"></span>'+
+      '<span class="metadata"><strong>'+name+'</strong><small>'+(shelf<0?editions[e]:job)+'</small></span></button>'
+  }).join('')
+  $('#results').textContent=visibleIDs.length+' 位友邻 · '+(editions[shelf]||'精选混排')
+  $('#empty').hidden=visibleIDs.length>0
+  field.sync()
 }
-function show(title,content,kind){
- view=kind
- modal.setAttribute('aria-label',title)
- panel.innerHTML=content
- if(!modal.open)modal.showModal()
- modal.scrollTop=0
+function paintTickets() {
+  const list=$('#tickets')
+  list.replaceChildren()
+  tickets.forEach((ticket,i)=>{
+    const b=document.createElement('button')
+    b.className='ticket-item'
+    b.dataset.ticket=i
+    for(const side of ticketSide===2?[0,1]:[ticketSide])b.append(ticketFace(i,side===1))
+    const meta=document.createElement('span')
+    meta.className='metadata'
+    meta.innerHTML='<strong>'+ticket.name+'</strong><small>'+ticket.theme+'　·　'+sideNames[ticketSide]+' ›</small>'
+    b.append(meta)
+    list.append(b)
+  })
+  field.sync()
 }
-function detail(i,e){
- current=i;edition=e
- const [name,en,job,area,birthday]=people[i]
- show(name,'<div class="detail"><img src="'+url(i,e)+'" alt="'+name+finishes[e]+'"><section><small>'+area+'　/　'+en+'</small><h2>'+name+'</h2><p>'+job+'　·　生日 '+birthday+'</p><div class="styles">'+finishes.map((v,j)=>'<button data-finish="'+j+'" aria-pressed="'+(e===j)+'">'+v+'</button>').join('')+'</div><p id="caption">'+captions[e]+'</p><div class="actions"><button id="prev">‹ 上一张</button><button id="next">下一张 ›</button>'+(i===0?'<button id="special" class="action">互动卡</button>':'<button id="toDepth" class="action">分层卡</button>')+'</div></section></div>','detail')
-}
-function special(){show('云果 · 星落果园','<iframe title="云果分层互动卡" src="orchard.html"></iframe>','play')}
-function step(dir){
- let ids=[...document.querySelectorAll('#grid button')].map(b=>Number(b.dataset.card??b.dataset.depth))
- if(!ids.includes(current)||ids.length<2)ids=people.map((_,i)=>i)
- if(view==="depth"){ids=ids.filter(Boolean);depthDetail(ids[(ids.indexOf(current)+dir+ids.length)%ids.length]);return}
- detail(ids[(ids.indexOf(current)+dir+ids.length)%ids.length],edition)
-}
-$('#regions').onclick=e=>{if(e.target.matches('button')){region=e.target.textContent;render();[...$('#regions').children].find(el=>el.textContent===region).focus({preventScroll:true})}}
-$('input').oninput=$('select').onchange=render
-$('#reset').onclick=()=>{region='全部';$('input').value='';render()}
-$('#play').onclick=special
-$('#info').onclick=()=>show('关于卡册','<section class="note"><h2>这本卡册</h2><p>这里收录了 10 位友邻的 30 张静态卡面、幻雪和纳蕾娜的两张特写纪念票。九位友邻的分层特写可切换三个定格视角，拆开查看场景、人物与道具。选择「看印花卡」可比较三款印花。</p><p>云果还有一张「星落果园」互动特别卡。移动鼠标或用手指拖动，看果实和藤架错开。点「拆层」能看清画面里的每一层。</p><p>本站是非官方同人作品。角色与游戏美术归原权利人所有，卡名、编号与装饰数值为同人设计。海湾背景、九幅场景和果园补绘使用了 AI 辅助创作。</p><p><a href="https://wiki.biligame.com/xbgd/友邻图鉴" target="_blank" rel="noopener">立绘及资料来源 · BWIKI ↗</a>　<a href="https://github.com/Shiaoming123/petit-planet-cards/blob/main/NOTICE.md">素材许可</a></p></section>','info')
-document.addEventListener('click',event=>{
- const b=event.target.closest('button')
- if(!b)return
- const {card,style,finish}=b.dataset
- if(card!==undefined){expanded=false;paired=false;angle=0;detail(+card,+style)}
- if(finish!==undefined){detail(current,+finish);panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
- if(b.id==='special')special()
- if(['prev','next'].includes(b.id)){step(b.id==='prev'?-1:1);$('#'+b.id).focus({preventScroll:true})}
- if(b.id==='close')modal.close()
-})
-modal.addEventListener('close',()=>{if(!modal.open){panel.replaceChildren();view=''}})
-modal.addEventListener('keydown',e=>{if(['detail','depth'].includes(view)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1);$('#close').focus()}})
-modal.onclick=e=>{if(e.target===modal)modal.close()}
-render()
 
-document.querySelectorAll('.fan button').forEach(b=>b.innerHTML=sceneCard(+b.dataset.depth))
-$('#sky').onclick=()=>{const night=document.body.classList.toggle('night');$('#sky').textContent=night?'☀ 晴昼':'☾ 星夜'}
+$('#regions').onclick=ev=>{
+  const b=ev.target.closest('button')
+  if(!b)return
+  region=b.dataset.region
+  selectGroup($('#regions'),'region',region)
+  render()
+}
+$('#shelves').onclick=ev=>{
+  const b=ev.target.closest('button')
+  if(!b)return
+  shelf=+b.dataset.shelf
+  selectGroup($('#shelves'),'shelf',shelf)
+  render()
+}
+$('#sides').onclick=ev=>{
+  const b=ev.target.closest('button')
+  if(!b)return
+  ticketSide=+b.dataset.side
+  selectGroup($('#sides'),'side',ticketSide)
+  paintTickets()
+}
+$('input').oninput=render
+$('#reset').onclick=()=>{
+  region='全部'
+  $('input').value=''
+  selectGroup($('#regions'),'region',region)
+  render()
+  $('input').focus({preventScroll:true})
+}
+function theme(night) {
+  document.body.classList.toggle('night',night)
+  $('#sky').innerHTML=night?'<span aria-hidden="true">☀</span> 晴昼':'<span aria-hidden="true">☾</span> 星夜'
+  $('#sky').setAttribute('aria-label',night?'切换到晴昼':'切换到星夜')
+  $('meta[name="theme-color"]').content=night?'#172c4f':'#dff3fc'
+}
+try {theme(localStorage.getItem('album-sky')==='night')} catch {theme(false)}
+$('#sky').onclick=()=>{
+  const night=!document.body.classList.contains('night')
+  theme(night)
+  try{localStorage.setItem('album-sky',night?'night':'day')}catch{}
+}
+
+const cover=$('#cover')
+let dragStart,dragged=false
+cover.onpointerdown=ev=>{dragStart=[ev.clientX,ev.clientY];dragged=false}
+cover.onpointermove=ev=>{
+  if(dragStart&&Math.hypot(ev.clientX-dragStart[0],ev.clientY-dragStart[1])>6)dragged=true
+}
+cover.onpointerup=cover.onpointercancel=()=>{dragStart=null}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button')
+  if(!b||modal.contains(b)||modal.open)return
+  if(b===cover&&ev.detail&&dragged)return
+  if(b.dataset.card!==undefined) openCard(+b.dataset.card,+b.dataset.edition,b.closest('#grid')?visibleIDs:allIDs,b)
+  if(b.dataset.ticket!==undefined) openTicket(+b.dataset.ticket,ticketSide,b)
+  if(b.id==='play')openCard(0,4,allIDs,b)
+  if(b.id==='info')openNote(b)
+})
+initShelf()
+field.init()
+render()
+paintTickets()

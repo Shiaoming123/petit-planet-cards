@@ -1,15 +1,30 @@
 # 权利与署名
 
-本项目是非官方《星布谷地》同人卡册，与米哈游及 HoYoverse 无隶属或代言关系。
+本项目是《星布谷地》非官方同人卡册，与米哈游及 HoYoverse 无隶属或代言关系。[游戏官方网站](https://planet.mihoyo.com/)
 
-- [MIT](LICENSE) 适用于本站原创 HTML、CSS、JavaScript 程序和使用文档，包括 orchard.html 中的交互代码。复用代码时请保留版权和许可声明。
-- MIT 不涵盖游戏名称、角色、标识、美术、插画、卡面成图、内嵌图层或背景图片。原作权利归各自权利人所有。本站展示不授予第三方转发、改编、商用或再许可这些素材的权利。自行部署前请替换为有权使用的素材，尤其注意 orchard.html 的内嵌图片。
-- [霞鹜文楷](https://github.com/lxgw/LxgwWenKai) 网页子集 wen.woff2 单独按 [SIL OFL 1.1](OFL.txt) 提供。原许可和特别说明随附。
-- 海湾页首为 AI 生成的风景图。云果互动卡的角色和前景取自用户提供的插画，果园空景通过 AI 补绘。卡名、闪卡编号、卡面 HP 与排版为本项目创作，不代表游戏内数值或发行信息。
+## 代码与图片
+
+[MIT 许可](LICENSE) 适用于本站原创 HTML、CSS、JavaScript、离线工具、交互代码和使用文档。复用代码时请保留版权和许可声明。
+
+游戏名称、角色、标识、立绘、背景、插画、分层素材、卡面与票面成图、缩略图和立体图片不在 MIT 授权范围内。原作权利归各自权利人所有。本站展示与下载功能不授予第三方转发、改编、商用或再许可这些素材的权利。另行部署时请自行确保具备相应权利，尤其注意 art、depth、cards、stereo、bay.webp 以及 orchard.html 内嵌的图片。
+
+海湾风景和独立场景使用 AI 辅助创作。竖卡中的人物、道具和原画环境经过轮廓分离。角色遮住的部分用补绘或柔化填充处理。空间图片由这些图层和票面元素合成。作品标题、闪卡编号、徽记、HP 及票面为同人设计，均不代表游戏内数值或发行信息。网页光标是参照官网风格另绘的 SVG。
+
+## 字体
+
+以下为仅供网页显示的 WOFF2 子集，按各自的 SIL Open Font License 1.1 提供。原版权声明及特别许可随附。
+
+| 文件 | 原字体 | 许可 |
+| --- | --- | --- |
+| wen.woff2 | [霞鹜文楷](https://github.com/lxgw/LxgwWenKai) | [OFL](OFL.txt) |
+| fonts/Round.woff2 | [霞鹜 975 圆](https://github.com/lxgw/975Yuan) | [OFL](fonts/OFL-Round.txt) |
+| fonts/Bubble.woff2 | [站酷快乐体](https://github.com/google/fonts/tree/main/ofl/zcoolkuaile) | [OFL](fonts/OFL-Bubble.txt) |
+| fonts/Beam.woff2 | [站酷庆科黄油体](https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou) | [OFL](fonts/OFL-Beam.txt) |
+| fonts/Brush.woff2 | [马善政毛笔楷书](https://github.com/google/fonts/tree/main/ofl/mashanzheng) | [OFL](fonts/OFL-Brush.txt) |
 
 ## 素材索引
 
-竖卡角色立绘和档案参考 [星布谷地 BWIKI 友邻图鉴](https://wiki.biligame.com/xbgd/友邻图鉴)。下表按文件序号列出资料页。原始立绘不随代码发布。
+竖卡立绘和档案参考 [星布谷地 BWIKI 友邻图鉴](https://wiki.biligame.com/xbgd/友邻图鉴)。下表按文件序号列出资料页。云果特别卡亦参考投稿人提供的果园插画。未分层的竖版源文件和 PSD 不随网站发布。
 
 - 0　[云果](https://wiki.biligame.com/xbgd/云果)
 - 1　[缇卡](https://wiki.biligame.com/xbgd/缇卡)
@@ -25,7 +40,3 @@
 纪念票采用 BWIKI [幻雪插画](https://wiki.biligame.com/xbgd/文件:插画_幻雪.png) 与 [纳蕾娜插画](https://wiki.biligame.com/xbgd/文件:插画_纳蕾娜.png)。链接用于指明素材来源。
 
 如需纠正署名或反馈权利问题，可通过 [Issues](https://github.com/Shiaoming123/petit-planet-cards/issues) 联系维护者。
-
-## 分层特写
-
-depth 目录中的人物和道具由对应 BWIKI 立绘裁切，编号与上表一致。场景是依据原画主题用 AI 辅助创作的独立同人布景。所有分层图像均不在 MIT 代码授权范围内。

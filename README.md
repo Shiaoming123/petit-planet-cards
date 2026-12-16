@@ -1,22 +1,44 @@
 # 星布谷地 · 友邻闪卡集
 
-[浏览卡册](https://shiaoming123.github.io/petit-planet-cards/) · [素材来源与许可范围](NOTICE.md)
+[打开卡册](https://shiaoming123.github.io/petit-planet-cards/) · [云果的星落特典](https://shiaoming123.github.io/petit-planet-cards/#card/0/4) · [幻雪的双面镭射票](https://shiaoming123.github.io/petit-planet-cards/#ticket/0/2) · [素材与许可](NOTICE.md)
 
-非官方同人静态网站。当前收录 9 张三视角分层特写、10 位友邻的 30 张印花卡面、两张特写纪念票，以及独立的云果分层互动特别卡。
+这是《星布谷地》的非官方同人网站。十位友邻各有奇遇画窗、星轨烫金、星落特典、海风邮票和糖晶彩窗五款竖卡，共五十张。幻雪与纳蕾娜另有两张双面纪念票。
 
-## 浏览与预览
+## 翻看卡册
 
-直接打开 index.html，或在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1` 后访问 http://127.0.0.1:8080/ 。无需安装前端依赖。
+- 移动鼠标，可见卡片会一起转动。点封面旁的暂停键可停止联动。系统开启「减少动态效果」时，卡册默认静止。
+- 在图鉴中按星系、姓名或职业筛选，选择一种款式即可查看整套。选「精选混排」可同时看到不同款式。
+- 点开竖卡，在卡面上拖动，或选「对照」查看左右视角。关掉「闪光」后仍能看到道具、人物和背景之间的位置变化。「拆层」可逐层查看。原画中被遮挡的区域经过补绘或柔化填充。
+- 纪念票可看正面、背面或双面对照。票面反光会随视角变化，插画保持完整。
+- 「沉浸检视」支持双指、滚轮和双击缩放，放大后可拖动平移。左右方向键切换角色，H 收起或展开控制栏，0 恢复比例，Esc 返回。复制地址栏链接可分享当前角色和款式或票面。
+- 支持设备方向的手机可通过 HTTPS 打开网站，点「开启体感」，按需允许浏览器读取运动数据。保持手机在自然角度完成校准，换姿势后可点「校准」。方向数据仅用于本页显示。浏览器不提供数据或拒绝授权时仍可拖动。[设备方向权限说明](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static)
 
-在首页切换星夜与晴昼。分层特写使用场景、人物、近景道具和独立箔纹，可选择固定视角、并排对照、关闭闪光及拆层。云果支持连续拖动。
+## 保存图片
 
-按星系、姓名或职业查找友邻。卡片详情可以切换三种印花，用左右键翻页，Esc 退出。云果互动卡支持拖动、自动展示、关闭闪光和拆层。
+「保存图片」提供高清 WebP、实验性双目 HEIC 和左右眼并排 JPG。竖卡 WebP 为 1200 × 1620，双目版本每眼 1120 × 1512。纪念票每面 2016 × 600，双目版本每眼同尺寸。双面对照可分别保存正反面。下载的是当前款式的正面构图，未录制浏览时的动作。
 
-## 文件与部署
+双目图由图层合成，卡框与字样固定。纪念票的深度来自纸面、纹章、烫印和插画的相对位置。HEIC 以左眼为主图，包含立体配对和虚拟相机参数。可分别解码两个视图，尚未在 Apple 设备的「照片」中验证原生空间显示。部分软件只显示单眼。也可用支持并排格式的 3D 查看器打开 SBS JPG。[Apple 空间照片说明](https://developer.apple.com/documentation/imageio/writing-spatial-photos)
 
-- neighbors.js 的记录顺序对应 cards/ 中的文件编号。后缀 0、1、2 依次为星轨烫金、海风邮票和糖晶彩窗。
-- cards.js 是离线排版用的 Canvas 函数。自备有使用权的透明图像，等待 Wen 字体和图像加载后调用 paint(canvas, record, index, style, image)，再用 canvas.toBlob 导出 WebP。网页直接读取预先导出的卡面。
-- orchard.html 为独立互动页，图片内嵌。站内资源均使用相对路径。
-- GitHub Pages 从 main 根目录发布，.nojekyll 跳过 Jekyll。部署后检查筛选、无结果重置、详情翻页和互动卡。公开部署须先核对素材授权。
+## 本地预览与检查
 
-原创程序使用 MIT 许可，图片不随程序授权，网页字体使用 SIL OFL 1.1。详见 [NOTICE.md](NOTICE.md)。
+直接打开 `index.html`，或在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1`，再访问 [本机预览](http://127.0.0.1:8080/)。网页的脚本、字体与图片均在仓库内，无需构建。独立旧版云果卡保留在 [orchard.html](orchard.html)。
+
+可选的检查与导出工具使用 Node.js、`playwright-core` 及对应的 Chromium。本次使用 Node.js 24 与 playwright-core 1.62.1。若环境尚未准备，可在独立开发目录安装这些工具，并将其 node_modules 加入当前进程的 NODE_PATH。生成双目图片还需 PATH 中有支持 libx265 的 FFmpeg。
+
+```sh
+node tools/check.cjs
+node tools/check.cjs https://shiaoming123.github.io/petit-planet-cards/
+node tools/export.cjs 0-4 ticket-0-front
+node tools/export.cjs --stereo 0-4 ticket-0-front
+```
+
+检查脚本会逐张打开全部卡面，核对分层、下载路径、筛选、图鉴联动、横票和沉浸检视，并模拟触摸与方向事件。传入 HTTPS 或本机服务地址时，还会获取 162 个下载文件，逐项与本地版本比对 SHA-256。导出命令会覆盖所选卡面的成图，省略编号时重建全部。运行前先保留需要的旧稿。
+
+## 项目结构
+
+- `neighbors.js` 记录友邻资料与图层坐标，序号从 0 开始。款式编号 0 至 4 依次对应星轨烫金、海风邮票、糖晶彩窗、奇遇画窗和星落特典。
+- `cards.js` 和 `tickets.js` 绘制卡框、签名、徽记和票面。`prism.js` 组合景物、角色和前景，`motion.js` 驱动可见卡片和体感，`viewer.js` 管理详情与检视。
+- `depth/` 存放分层图像，`cards/` 存放高清 WebP 与缩略图，`stereo/` 存放按需下载的双目图片。
+- GitHub Pages 从 main 分支根目录发布，`.nojekyll` 跳过 Jekyll。提交前核对授权、文件清单和本地检查，发布后复查线上版本。
+
+原创网页程序与说明按 [MIT](LICENSE) 授权。游戏角色及图像另有权利归属，字体按各自的 SIL OFL 1.1 许可提供。请先阅读 [NOTICE.md](NOTICE.md)。
